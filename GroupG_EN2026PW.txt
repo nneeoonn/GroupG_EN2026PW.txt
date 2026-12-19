@@ -1,0 +1,16 @@
+Dimensões de folhas de Quercus faginea em função da proximidade a atividades humanas (Autoestrada, Residencial, Industrial e Controlo), da Altitude, e do tipo de crescimento (natural ou plantadas)
+Qual é a influência de várias atividades humanas no crescimento das folhas de árvores Quercus faginea?
+Gonçalo Caetano 60525
+Venda do Pinheiro e Malveira
+10/2026-11/2026
+ID,zona,w,l,alt,dae,dind,dhab,gr.
+ID
+Zonas estudadas
+Largura das folhas (cm)
+Comprimento das folhas (cm)
+Altitude (m)
+Distância à autoestrada (m)
+Distância à fábrica (m)
+Distância à zona residencial (m)
+Tipo de crescimento
+100

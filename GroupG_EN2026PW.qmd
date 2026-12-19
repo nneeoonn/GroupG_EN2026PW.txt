@@ -1,0 +1,241 @@
+---
+title: 'Como varia o crescimento das folhas de Quercus Faginea na presença de várias atividades humanas?'
+subtitle: "Explorar se emições provenientes de indústria e transportes tem impacto no desenvolvimento das plantas."
+author: "Group G: Gonçalo Caetano 60525"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  docx: default
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  html: 
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  
+  
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction (3/20)
+
+O objetivo deste estudo é explorar o quão afetado é o crescimento das folhas de *Quercus faginea* presentes em zonas associadas a diferentes atividades humanas (autoestradas, fábricas e habitação) utilizando uma área "selvagem" como controlo.
+
+A área estudada (Venda do Pinheiro e Malveira) é uma zona historicamente rural no distrito de Lisboa que tem visto uma grande expasão populacional, urbana e industrial nos últimos 20 anos.
+
+
+
+## The question (1/20)
+
+Qual é a influência de várias atividades humanas no crescimento das folhas de árvores *Quercus faginea*?
+
+## The data (1/20)
+
+- the data .xlsx: GroupG_EN2026PW.xlsx
+- the metadata .txt: GroupG_EN2026PW.txt
+- this report compiled as a .pdf (preferred): GroupG_EN2026PW.pdf
+
+The data and all the files, including all the code, used for this project should be hosted in a github repository. This should be created under any user (if one of you has an account,m use it, if not, one of you must create one) and then in a repository named `Group*_EN2026PW.txt` where the "\*" is replaced by your moodle based group name.
+
+
+
+- Y response (continuous): Comprimento das folhas (cm);
+
+- Y2 response (continuous) Largura das folhas (cm);
+
+- X1 explanatory (binary): Tipo de crescimento (definido tendo em conta se as amostras foram recolhidas em zonas naturais ou terrenos "humanizados");
+
+- X2 explanatory (categorical): Cada uma das zonas estudadas (Controlo, Área residencial, Autoestrada e Fábrica);
+
+- X3 explanatory (continuous): Altitude (m);
+
+- X4 explanatory (continuous): Distância à autoestrada (m);
+
+- X5 explanatory (continuous): Distância à fábrica (m);
+
+- X6 explanatory (continuous): Distância à zona residencial (m).
+
+
+
+# Methods (3/20)
+
+
+Foram recolhidas e medidas com régua 5 folhas de 5 carvalhos (Quercus faginiea) em cada uma das zonas de atividade humana (3 atividades e 1 local de controlo) (100 observações totais). Os dados foram registados em papel e passados para um ficheiro excel. Foi utilizado o iNaturalist para identificar as espécies, o Google maps para medir distâncias, whatismyelevation.com para determinar a altitude e R para fazer a exploração e interpretação dos dados. As distâncias foram registadas em linha reta, sem ter em conta variações de altitude.
+Para garantir que as amostras fossem o mais aleatórias possível, as folhas foram retiradas dos ramos mais acessíveis, e foram evitadas árvores no mesmo sítio. As folhas foram medidas por ordem, a contar do corte do ramo. (Embora este ultimo passo "defeats the purpose of randomization"... hindsight is 20/20
+
+## Read the data in (1/20)
+
+```{r}
+library(knitr)
+library(readxl)
+folhas<-read_excel("GroupG_EN2026PW.xlsx")
+str(folhas)
+```
+
+# Exploratory Data Analysis (4/20)
+
+Visualização das relações de todas as variáveis.
+```{r}
+pairs(folhas[, c("w", "l", "alt", "dae", "dind", "dhab")],pch = 16, col = "darkolivegreen3")
+
+```
+
+
+Visualização da relação entre a largura e o comprimento.
+
+```{r}
+#Plot da relação dos comprimentos e larguras das folhas
+with(folhas, plot(w~l, main="Relação Largura - Comprimento", xlab="Comprimento (cm)", ylab="Largura (cm)", col="darkolivegreen3",pch=16))
+abline(lm(folhas$w~folhas$l),col="lightgoldenrod4",lty=2,lwd=3)
+
+shapiro.test(residuals(lm(folhas$w~folhas$l)))$p.value
+#o lm é um modelo aceitável ig
+```
+
+Visualização da relação entre a largura e as outras variáveis contínuas.
+
+```{r, fig.width=12, fig.height=9}
+#Plots de variação da largura das folhas em relação às outras variáveis
+par(mfrow=c(2,2),mar = c(5, 5, 2, 1), cex = 1)
+
+with(folhas, plot(w~alt, xlab="Altitude (m)", ylab="Largura (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+with(folhas, plot(w~dae, xlab="Distância Autoestrada (m)", ylab="Largura (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+with(folhas, plot(w~dind, xlab="Distância Fabrica (m)", ylab="Largura (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+with(folhas, plot(w~dhab, xlab="Distância Z. Habitacional (m)", ylab="Largura (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+
+
+```
+
+Visualização da relação entre o comprimento e as outras variáveis contínuas.
+
+```{r, fig.width=12, fig.height=9}
+par(mfrow=c(2,2),mar = c(5, 5, 2, 1), cex = 1)
+
+with(folhas, plot(l~alt, xlab="Altitude (m)", ylab="Comprimento (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+with(folhas, plot(l~dae, xlab="Distância Autoestrada (m)", ylab="Comprimento (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+with(folhas, plot(l~dind, xlab="Distância Fabrica (m)", ylab="Comprimento (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+with(folhas, plot(l~dhab, xlab="Distância Z. Habitacional (m)", ylab="Comprimento (cm)", col="darkolivegreen3",pch=16,cex.axis = 1.2, cex.lab = 1.4))
+
+```
+
+Visualização da variação das dimensões das folhas por zona.
+
+```{r,fig.width=12}
+folhas$zona <- relevel(factor(folhas$zona), ref = "Controlo")
+par(mfrow=c(1,2),mar=c(4,4,2,4), oma=c(0,0,3,0))
+with(folhas, boxplot(w~zona,ylab= "Largura (cm)", xlab = "", col=c("darkolivegreen3","#6E6E6E","lightgoldenrod1","#C6E2FF"),cex.axis = 1, cex.lab = 1.1))
+abline(h=mean(folhas$w), col="#FF3030", lwd=3,lty=2)
+with(folhas, boxplot(l~zona,ylab= "Comprimento (cm)", xlab = "", col=c("darkolivegreen3","#6E6E6E","lightgoldenrod1","#C6E2FF"),cex.axis = 1, cex.lab = 1.1))
+abline(h=mean(folhas$l), col="#FF3030", lwd=3,lty=2)
+mtext("Dimensões por zona", outer = TRUE, cex = 1.1, font = 2)
+```
+
+Visualização da variação das dimensões das folhas por tipo de crescimento e comparação com as médias de cada.
+
+```{r}
+par(mfrow=c(1,2),mar=c(4,4,2,4), oma=c(0,0,3,0))
+with(folhas, boxplot(w~gr, xlab="", ylab="Largura (cm)", col="darkolivegreen3"))
+abline(h=mean(folhas$w), col="#FF3030", lwd=3,lty=2)
+with(folhas, boxplot(l~gr, xlab="", ylab="Comprimento (cm)", col="darkolivegreen3"))
+abline(h=mean(folhas$l), col="#FF3030", lwd=3,lty=2)
+mtext("Dimensões por tipo de crescimento", outer = TRUE, cex = 1.1, font = 2)
+```
+
+Histogramas de ambas a variáveis de resposta e comparação com as médias de cada.
+```{r}
+par(mfrow=c(1,2))
+hist(folhas$l, main="",xlab = "Comprimento (cm)")
+hist(folhas$w, main="",xlab = "Largura (cm)")
+```
+
+*Explore the data visually and describe it using plots and summary statistics that you think are relevant, in particular highlighting results that might be relevant for your research question. No modelling or analysis is required/expected, but you can have models or analysis if you want.*
+
+*Include in here at the very least 3 graphics: y\~X1; Y\~X2 and Y\~X3, with appropriate labels, units and captions*
+
+# Discussion (4/20)
+
+Para tentar responder à questão ecológica, realizei um teste ANOVA para ver se existe alguma diferença significativa nas dimensões das folhas entre as diferentes zonas.
+
+```{r}
+wzaov<-aov(w~zona, data = folhas)
+summary(wzaov)
+
+lzaov<-aov(l~zona, data = folhas)
+summary(lzaov)
+
+```
+
+Realizei os testes aos pressupostos da ANOVA, onde todos se verificaram com p-value superior a um $\alpha$ de 0.05.
+Tanto os testes de Shapiro,
+```{r}
+shapiro.test(residuals(wzaov))$p.value
+shapiro.test(residuals(lzaov))$p.value
+```
+
+Como os testes de Bartlett.
+```{r}
+bartlett.test(w~zona,data = folhas)$p.value
+bartlett.test(l~zona,data = folhas)$p.value
+```
+
+Por fim, utilizei o teste de Tukey para verificar as diferenças das dimensões entre zonas.
+```{r}
+TukeyHSD(wzaov)
+TukeyHSD(lzaov)
+```
+
+Com este teste é possível concluir que apenas existem diferenças **estatisticamente** significativas na **largura** das folhas. Estas diferenças encontram-se entre a zona industrial e as zonas de autoestrada e habitacional e, no que é relevante para a questão ecológica, apenas existe uma diferença **estatisticamente** significativa entre a zona de controlo e a zona habitacional de cerca de 0,6 centimetros.
+As diferenças nos valores do **comprimento** das folhas entre as zonas estudadas não são **estatisticamente** significativas para explicar a variação registada neste teste.
+
+Analisando os plots obtidos, começando pela relação entre as variáveis de resposta podemos assumir "visualmente" que ambas crescem de forma linear, uma em relação à outra. Recorrendo a um teste de Shapiro e testando os resíduos do linear model, podemos afirmar que o lm é um modelo aceitável para relacionar o crescimento das duas variáveis.
+
+Analisando os plots de relação entre cada uma das variáveis de resposta e as restantes variáveis contínuas, não parece existir qualquer relação que explique o crescimento das folhas em função da altitude nem da distância a cada uma das zonas estudadas.
+
+Nos boxplots que relacionam ambas as dimensões das folhas com cada uma das zonas, adicionei uma abline representante da média de cada variável de resposta. Verificamos que, na zona de controlo, os máximos e mínimos são mais prevalentes do que nas zonas "urbanizadas" e que, na zona industiral, a maioria dos valores mantêm-se acima do valor médio.
+
+Os extremos dos valores verificam-se novamente nas observações recolhidas em árvores com crescimento natural vs árvores com crescimento artificial (ignorando os outliers no boxplot do comprimento x crescimento).
+
+Por fim, num contexto de pura exploração visual, realizei um histograma de cada variável de resposta, o histograma referente ao comprimento parece seguir uma distribuição normal (que não é ,de todo, relevante para o estudo). 
+
+Num estudo sobre as adaptações morfológicas e fisiológicas de folhas em folhas de *Quercus*, [@PegueroPina2016] refere que a disponibilidade de àgua é uma das principais forças de evolução das folhas de árvores do género *Quercus*. Como tal, podemos prever que as variáveis estudadas não sejam as mais adequadas para explicar a variação do crescimento das folhas.
+
+
+## Answering the question (1/20)
+Embora haja evidência que existe uma diferença **estatiscamente** significativa na largura entre folhas recolhidas na zona de controlo e na zona residencial, tendo em conta o paper citado, acredito que esta diferenção não tem significância **ecológica** que permita explicar esta diferença de 0,6 centímetros.
+
+## If repeating the work (1/20)
+Após descobrir que a disponibilidade hídrica é um importante fator de adptadação das folhas da espécie escolhida para o estudo, incluia a variável da água (no solo e na atmosfera) e utilizaria ferramentas mais especializadas para o efeito.
+
+Recolher amostras em várias alturas do ano para comparar as dimensões em eṕocas mais secas e mais húmidas.
+
+Escolher uma espećie mais abundante na zona onde recolhi as amostras (embora a *Quercus faginea* seja uma das árvores mais abundantes em Portugal)
+
+Aumentar o número de observações.
+
+# Data collection
+
+This is not a grade section but it is mandatory. It does not contribute to the page limits above. Provide here photograph evidence of the data collection stage. We want to see you all collecting the data, the data collection setting, organisms, layout etc, and hopefully you having some fun while doing it. There is no limit to the number of photos provided, but we expect to see 3-5 photos at least where all members of the group appear in at least 1 photo.
+
+![Um de muitos cogumelos encontrados nas expedições](20261127_173005.jpg)
+
+![Outro angulo](1795799513498.jpg)
+
+![Uma das muitas vistas durante as expedições](20261201_160734.jpg)
+
+![Sneak peek da recolha de dados](20261202_150929.jpg)
+
+![Convívio com a fauna local](1795798651825.jpg)
+
+# References (1/20)
+
+*The cited references will appear here, already formatted using the Methods in Ecology and Evolution format (as per the instructions in the file mee.cls, which you do not need to touch). Use references to frame the problem, to support you research question and or discussing the results.*
